@@ -36,7 +36,7 @@ copy .env.example .env
 npm install
 npm run dev
 ```
-The Next.js development server uses port 3000. Set `NEXT_PUBLIC_API_URL=http://localhost:5000` in `client/.env` if you do not use the built-in API proxy.
+The Next.js frontend sends API requests through same-origin `/api` routes, which `client/next.config.js` rewrites to `NEXT_PUBLIC_API_URL` or, by default, `http://127.0.0.1:5000`. In production, set `NEXT_PUBLIC_API_URL` to the backend origin without a trailing slash or `/api` suffix.
 Local development connects Socket.IO directly to `http://localhost:5000`. In production, set `NEXT_PUBLIC_SOCKET_URL` to your persistent backend's origin; Socket.IO is not supported by serverless-only hosting.
 
 ## Demo data
