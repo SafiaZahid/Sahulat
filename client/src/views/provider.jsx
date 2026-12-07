@@ -6,6 +6,7 @@ import api, { pkr } from '../api';
 import { useApp, useRefresh } from '../context/AppContext';
 import { BookingCard, CatIcon, Empty, Section, Spinner, StatusPill } from '../components/ui';
 import { WalletPage } from './Shared';
+import ProfilePhoto from '../components/ProfilePhoto';
 
 const NEXT = { Accepted: ['On the way', 'actOnway'], 'On the way': ['In Progress', 'actStart'], 'In Progress': ['Completed', 'actComplete'] };
 
@@ -115,6 +116,8 @@ export function ProviderProfile() {
 
   if (!prof || prof.status === 'rejected') {
     return (
+      <div className="space-y-4">
+      <ProfilePhoto />
       <form onSubmit={handleSubmit(apply)} className="card space-y-3">
         <h1 className="text-lg font-extrabold">{t('apply')}</h1>
         {prof?.status === 'rejected' && <div className="rounded-xl bg-rose-500/10 p-3 text-sm text-rose-500">{t('rejected')}: {prof.reviewNote}</div>}
@@ -126,11 +129,13 @@ export function ProviderProfile() {
         <div><label className="label">{t('documents')} (CNIC, certificates — PNG/JPG/PDF)</label>{FilePick}</div>
         <button className="btn-primary w-full">{t('submit')}</button>
       </form>
+      </div>
     );
   }
 
   return (
     <div className="space-y-4">
+      <ProfilePhoto />
       <div className="card">
         <div className="flex items-center justify-between"><h1 className="font-extrabold">{prof.title}</h1><StatusPill status={prof.status} /></div>
         {prof.status === 'pending' && <p className="mt-2 text-sm text-muted">{t('verifyBanner')}</p>}

@@ -2,7 +2,7 @@ require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
-const { User, Service, Provider, Booking, Notification, Transaction, Payment, Review, Counter } = require('./models');
+const { User, Service, Provider, Booking, Notification, Transaction, Payment, Order, Review, Counter } = require('./models');
 
 const PASSWORD = 'Demo@1234';
 const FLOW = ['Requested', 'Accepted', 'On the way', 'In Progress', 'Completed'];
@@ -52,9 +52,10 @@ const PROVIDERS = [
 
 async function main() {
   await connectDB();
-  await Promise.all([User, Service, Provider, Booking, Notification, Transaction, Payment, Review, Counter].map((m) => m.deleteMany({})));
+  await Promise.all([User, Service, Provider, Booking, Notification, Transaction, Payment, Order, Review, Counter].map((m) => m.deleteMany({})));
   await Booking.syncIndexes();
   await Payment.syncIndexes();
+  await Order.syncIndexes();
   const hash = await bcrypt.hash(PASSWORD, 10);
 
   await Service.insertMany(SERVICES);
@@ -170,6 +171,22 @@ async function main() {
   // Provider ratings from reviews
   const agg = await Review.aggregate([{ $group: { _id: '$provider', avg: { $avg: '$rating' }, n: { $sum: 1 } } }]);
   for (const a of agg) await Provider.updateOne({ _id: a._id }, { rating: Math.round(a.avg * 10) / 10, ratingCount: a.n });
+
+  for (const customer of customers) {
+    const fresh = await User.findById(customer._id);
+    if (fresh.walletBalance < 5000) {
+      const amount = 5000 - fresh.walletBalance;
+      const credited = await User.findByIdAndUpdate(customer._id, { $inc: { walletBalance: amount } }, { new: true });
+      await Transaction.create({
+        user: customer._id,
+        type: 'topup',
+        direction: 'credit',
+        amount,
+        balanceAfter: credited.walletBalance,
+        description: 'Simulated demo wallet credit',
+      });
+    }
+  }
 
   // Top-up history for demo customer, balances reflected
   await Transaction.create({ user: demoCust._id, type: 'topup', direction: 'credit', amount: 20000, description: 'Simulated wallet top-up', createdAt: daysAgo(14) });

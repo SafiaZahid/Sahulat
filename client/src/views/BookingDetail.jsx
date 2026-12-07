@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
-import { Check, Printer, MapPin, Star, Share2, ShieldCheck } from 'lucide-react';
+import { Check, Download, MapPin, ReceiptText, Star, Share2, ShieldCheck } from 'lucide-react';
 import api, { pkr } from '../api';
 import { useApp, useRefresh } from '../context/AppContext';
 import { CatIcon, Spinner, StatusPill, VerifiedBadge, fmtDateTime } from '../components/ui';
@@ -141,16 +141,34 @@ export default function BookingDetail() {
       </div>
 
       {receipt && receipt.paymentStatus !== 'unpaid' && (
-        <div className="card print:border-0" id="receipt">
-          <div className="flex items-center justify-between"><h3 className="font-bold">{t('receipt')}</h3><button onClick={() => window.print()} className="btn-ghost !px-2.5 !py-1.5 text-xs print:hidden"><Printer className="h-3.5 w-3.5" />{t('print')}</button></div>
-          <div className="mt-3 flex items-center gap-4">
-            <div className="rounded-xl bg-white p-2"><QRCodeSVG value={receipt.trackUrl} size={96} /></div>
-            <div className="space-y-1 text-sm">
-              <div><span className="text-muted">No: </span><b dir="ltr">{receipt.receiptNo}</b></div>
-              <div><span className="text-muted">{t('tracking')}: </span><b dir="ltr">{receipt.tracking}</b></div>
-              <div><span className="text-muted">{t('amount')}: </span><b>{pkr(receipt.amount)}</b> <StatusPill status={receipt.paymentStatus} /></div>
-              <div className="text-xs text-muted">{receipt.method}</div>
-              <div className="text-xs text-muted">{t('scanQr')}</div>
+        <div className="receipt-paper card relative overflow-hidden border-brand/25 bg-gradient-to-br from-brand/5 via-card to-mint/10" id="receipt">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-violet-500 to-mint" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="receipt-mark flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand dark:text-violet-300"><ReceiptText className="h-5 w-5" /></span>
+              <div><h3 className="font-bold">{t('receipt')}</h3><div className="receipt-muted text-xs text-muted">{t('appName')}</div></div>
+            </div>
+            <button onClick={() => window.print()} title={t('downloadReceipt')} className="btn-ghost !px-2.5 !py-1.5 text-xs print:hidden"><Download className="h-3.5 w-3.5" />{t('downloadReceipt')}</button>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="receipt-qr flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white p-3">
+              <QRCodeSVG value={receipt.trackUrl} size={104} />
+              <span className="receipt-muted text-center text-[11px] text-muted">{t('scanQr')}</span>
+            </div>
+            <div className="grid content-start gap-2 sm:grid-cols-2">
+              <div className="receipt-field rounded-xl border border-line bg-card/80 p-3">
+                <div className="receipt-muted text-xs text-muted">No:</div><b className="mt-1 block text-sm" dir="ltr">{receipt.receiptNo}</b>
+              </div>
+              <div className="receipt-field rounded-xl border border-line bg-card/80 p-3">
+                <div className="receipt-muted text-xs text-muted">{t('tracking')}</div><b className="mt-1 block text-sm" dir="ltr">{receipt.tracking}</b>
+              </div>
+              <div className="receipt-field rounded-xl border border-line bg-card/80 p-3 sm:col-span-2">
+                <div className="receipt-muted text-xs text-muted">{t('amount')}</div>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2"><b className="text-lg" dir="ltr">{pkr(receipt.amount)}</b><StatusPill status={receipt.paymentStatus} /></div>
+              </div>
+              <div className="receipt-field rounded-xl border border-line bg-card/80 p-3 sm:col-span-2">
+                <div className="receipt-muted text-xs text-muted">{t('payment')}</div><b className="mt-1 block text-sm">{receipt.method}</b>
+              </div>
             </div>
           </div>
         </div>

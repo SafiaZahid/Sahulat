@@ -11,7 +11,7 @@ router.get(
     const reviews = await Review.find({})
       .sort({ createdAt: -1 })
       .limit(24)
-      .populate({ path: 'provider', select: 'category' })
+      .populate({ path: 'provider', select: 'category title rating ratingCount' })
       .lean();
     res.json({
       reviews: reviews.map((r) => ({
@@ -20,6 +20,9 @@ router.get(
         comment: r.comment || '',
         category: r.provider?.category || 'Sahulat service',
         providerCategory: r.provider?.category || '',
+        providerTitle: r.provider?.title || '',
+        providerRating: r.provider?.rating || 0,
+        providerRatingCount: r.provider?.ratingCount || 0,
         createdAt: r.createdAt,
       })),
     });

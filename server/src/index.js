@@ -20,7 +20,7 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({
-  origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','),
+  origin: (process.env.CLIENT_URL || 'http://localhost:3000,http://localhost:5173').split(','),
   credentials: true
 }));
 app.use(express.json({ limit: '1mb' }));
@@ -62,12 +62,13 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/services', require('./routes/services'));
 app.use('/api/providers', require('./routes/providers'));
 app.use('/api/bookings', require('./routes/bookings'));
-app.use('/api', require('./routes/payments'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/community', require('./routes/community'));
 app.use('/api/public', require('./routes/public'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/bazar', require('./routes/bazar'));
+app.use('/api', require('./routes/payments'));
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 

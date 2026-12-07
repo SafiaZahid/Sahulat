@@ -1,8 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Bell, Home, CalendarCheck, Plus, Wallet, Sun, Moon, Languages, LogOut, LayoutDashboard, Users, Settings, CreditCard, ShieldCheck, Briefcase, UserCircle, Layers, Banknote, Zap, ListChecks } from 'lucide-react';
+import { Bell, Home, CalendarCheck, Plus, Wallet, Sun, Moon, Languages, LogOut, LayoutDashboard, Users, Settings, CreditCard, ShieldCheck, Briefcase, UserCircle, Layers, Banknote, Zap, ListChecks, ShoppingBasket } from 'lucide-react';
 import { useApp, DEMO, homeFor } from '../context/AppContext';
 import { useState } from 'react';
-import Saathi from './Saathi';
 
 export function Logo({ to }) {
   const { t } = useApp();
@@ -50,6 +49,7 @@ function DemoSwitch() {
 export function TopBar({ bellTo }) {
   const { unread, logout, user, t } = useApp();
   const nav = useNavigate();
+  const profileTo = user.role === 'provider' ? '/provider/profile' : user.role === 'customer' ? '/app/profile' : null;
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
@@ -57,6 +57,9 @@ export function TopBar({ bellTo }) {
         <div className="flex items-center gap-2">
           <ThemeLang />
           <DemoSwitch />
+          {profileTo && <Link to={profileTo} className="btn-ghost !px-2.5 !py-2" aria-label={t('nProfile')} title={t('nProfile')}>
+            {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-4 w-4 rounded-full object-cover" /> : <UserCircle className="h-4 w-4" />}
+          </Link>}
           <Link to={bellTo} className="btn-ghost relative !px-2.5 !py-2" aria-label={t('notifications')}>
             <Bell className="h-4 w-4" />
             {unread > 0 && <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
@@ -77,7 +80,7 @@ function BottomNav({ items }) {
       dir={lang === 'ur' ? 'rtl' : 'ltr'}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 backdrop-blur-xl"
     >
-      <div className="mx-auto grid max-w-2xl grid-cols-6 items-end px-1 pb-2 pt-2">
+      <div className="mx-auto grid max-w-2xl items-end px-1 pb-2 pt-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => {
           const Icon = item.icon;
 
@@ -127,26 +130,67 @@ function BottomNav({ items }) {
   );
 }
 
+function DashboardSidebar({ items, cartCount = 0 }) {
+  const { t, user } = useApp();
+  return (
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-card/70 p-4 backdrop-blur md:flex">
+      <div className="mb-8 px-2"><Logo to={user.role === 'provider' ? '/provider' : '/app'} /></div>
+      <nav aria-label={t('dashboardNavigation')} className="space-y-1">
+        {items.map(({ to, icon: Icon, key, end, count = 0 }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${isActive ? 'bg-brand text-white shadow-lg shadow-brand/30' : 'text-muted hover:bg-card2 hover:text-ink'}`}
+          >
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="flex-1">{t(key)}</span>
+            {(to === '/app/bazar' ? cartCount : count) > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{to === '/app/bazar' ? cartCount : count}</span>}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="mt-auto border-t border-line px-2 pt-4">
+        <div className="truncate text-sm font-semibold">{user.name}</div>
+        <div className="mt-1 text-xs capitalize text-muted">{t(user.role)}</div>
+      </div>
+    </aside>
+  );
+}
+
 
 
 export function CustomerLayout() {
-  const { t, unread } = useApp();
+  const { t, unread, bazarCart } = useApp();
+  const cartCount = bazarCart.reduce((count, item) => count + item.qty, 0);
+  const items = [
+    { to: '/app', end: true, icon: Home, key: 'nHome' },
+    { to: '/app/services', icon: Plus, key: 'nBook' },
+    { to: '/app/bookings', icon: CalendarCheck, key: 'nBookings' },
+    { to: '/app/bazar', icon: ShoppingBasket, key: 'nBazar' },
+    { to: '/app/wallet', icon: Wallet, key: 'nWallet' },
+    { to: '/app/community', icon: Users, key: 'nCommunity' },
+    { to: '/app/profile', icon: UserCircle, key: 'nProfile' },
+    { to: '/app/notifications', icon: Bell, key: 'nAlerts', count: unread },
+  ];
 
   return (
-    <div className="min-h-screen pb-24">
-      <TopBar bellTo="/app/notifications" />
-      <main className="mx-auto max-w-2xl p-4">
-        <Outlet />
-      </main>
-      <Saathi />
-      <BottomNav items={[
-        { to: '/app', end: true, icon: Home, label: t('nHome') },
-        { to: '/app/bookings', icon: CalendarCheck, label: t('nBookings') },
-        { to: '/app/services', icon: Plus, label: t('nBook'), center: true },
-        { to: '/app/wallet', icon: Wallet, label: t('nWallet') },
-        { to: '/app/community', icon: Users, label: t('nCommunity') },
-        { to: '/app/notifications', icon: Bell, label: t('nAlerts'), badge: unread },
-      ]} />
+    <div className="min-h-screen md:flex">
+      <DashboardSidebar items={items} cartCount={cartCount} />
+      <div className="min-w-0 flex-1 pb-24 md:pb-0">
+        <TopBar bellTo="/app/notifications" />
+        <main className="mx-auto w-full max-w-6xl p-4 md:p-6"><Outlet /></main>
+        <div className="md:hidden">
+          <BottomNav items={[
+            { to: '/app', end: true, icon: Home, label: t('nHome') },
+            { to: '/app/bookings', icon: CalendarCheck, label: t('nBookings') },
+            { to: '/app/services', icon: Plus, label: t('nBook'), center: true },
+            { to: '/app/bazar', icon: ShoppingBasket, label: t('nBazar'), badge: cartCount },
+            { to: '/app/wallet', icon: Wallet, label: t('nWallet') },
+            { to: '/app/community', icon: Users, label: t('nCommunity') },
+            { to: '/app/notifications', icon: Bell, label: t('nAlerts'), badge: unread },
+          ]} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -156,17 +200,29 @@ export function CustomerLayout() {
 
 export function ProviderLayout() {
   const { t, unread } = useApp();
+  const items = [
+    { to: '/provider', end: true, icon: Zap, key: 'nJobAlerts' },
+    { to: '/provider/jobs', icon: Briefcase, key: 'nJobs' },
+    { to: '/provider/profile', icon: UserCircle, key: 'nProfile' },
+    { to: '/provider/earnings', icon: Banknote, key: 'nEarnings' },
+    { to: '/provider/notifications', icon: Bell, key: 'nAlerts', count: unread },
+  ];
   return (
-    <div className="min-h-screen pb-24">
-      <TopBar bellTo="/provider/notifications" />
-      <main className="mx-auto max-w-2xl p-4"><Outlet /></main>
-      <BottomNav items={[
-        { to: '/provider', end: true, icon: Zap, label: t('nJobAlerts'), badge: 0 },
-        { to: '/provider/jobs', icon: Briefcase, label: t('nJobs') },
-        { to: '/provider/profile', icon: UserCircle, label: t('nProfile') },
-        { to: '/provider/earnings', icon: Banknote, label: t('nEarnings') },
-        { to: '/provider/notifications', icon: Bell, label: t('nAlerts'), badge: unread },
-      ]} />
+    <div className="min-h-screen md:flex">
+      <DashboardSidebar items={items} />
+      <div className="min-w-0 flex-1 pb-24 md:pb-0">
+        <TopBar bellTo="/provider/notifications" />
+        <main className="mx-auto w-full max-w-6xl p-4 md:p-6"><Outlet /></main>
+        <div className="md:hidden">
+          <BottomNav items={[
+            { to: '/provider', end: true, icon: Zap, label: t('nJobAlerts') },
+            { to: '/provider/jobs', icon: Briefcase, label: t('nJobs') },
+            { to: '/provider/profile', icon: UserCircle, label: t('nProfile') },
+            { to: '/provider/earnings', icon: Banknote, label: t('nEarnings') },
+            { to: '/provider/notifications', icon: Bell, label: t('nAlerts'), badge: unread },
+          ]} />
+        </div>
+      </div>
     </div>
   );
 }

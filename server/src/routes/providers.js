@@ -15,6 +15,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const card = (p) => ({
   _id: p._id,
   name: p.user?.name,
+  avatarUrl: p.user?.avatarUrl,
   category: p.category,
   title: p.title,
   description: p.description,
@@ -165,7 +166,7 @@ router.get(
       filter.$or = [{ title: rx }, { description: rx }, { area: rx }, { category: rx }];
     }
     const sortBy = sort === 'price' ? { price: 1 } : { rating: -1, ratingCount: -1 };
-    let list = await Provider.find(filter).populate('user', 'name').sort(sortBy).limit(60);
+    let list = await Provider.find(filter).populate('user', 'name avatarUrl').sort(sortBy).limit(60);
     const requestedArea = String(area || req.user.area || '').toLowerCase();
     const score = (p) => (requestedArea && String(p.area || '').toLowerCase().includes(requestedArea) ? 35 : 0) + (p.online ? 20 : 0) + Math.min(5, Number(p.rating || 0)) * 7 + Math.min(5, Number(p.experience || 0)) * 2;
     const reason = (p) => [requestedArea && String(p.area || '').toLowerCase().includes(requestedArea) ? 'Matches your area' : null, p.online ? 'Available online' : null, p.rating >= 4.5 ? 'Highly rated' : null, p.experience >= 3 ? 'Experienced provider' : null].filter(Boolean).join(' · ');
@@ -178,7 +179,7 @@ router.get(
   '/:id',
   wrap(async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid id' });
-    const p = await Provider.findOne({ _id: req.params.id, status: 'approved' }).populate('user', 'name');
+    const p = await Provider.findOne({ _id: req.params.id, status: 'approved' }).populate('user', 'name avatarUrl');
     if (!p) return res.status(404).json({ message: 'Provider not found' });
     const reviews = await Review.find({ provider: p._id }).sort('-createdAt').limit(10).populate('customer', 'name');
     res.json({

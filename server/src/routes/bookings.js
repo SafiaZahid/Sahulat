@@ -144,7 +144,7 @@ router.get(
   bookingAccess,
   wrap(async (req, res) => {
     const b = await populateBooking(Booking.findById(req.booking._id)).populate('payment');
-    const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0];
+    const clientUrl = (process.env.CLIENT_URL || 'http://localhost:3000').split(',')[0];
     res.json({
       receipt: {
         receiptNo: b.payment?.receiptNo || null,

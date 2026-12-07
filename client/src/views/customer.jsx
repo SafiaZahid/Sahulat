@@ -61,7 +61,7 @@ export function ProviderCard({ p }) {
   const { t } = useApp();
   return (
     <Link to={`/app/provider/${p._id}`} className="card flex items-center gap-3 transition hover:border-brand">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand/15 text-brand dark:text-violet-300"><CatIcon slug={p.category} className="h-6 w-6" /></span>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand/15 text-brand dark:text-violet-300">{p.avatarUrl ? <img src={p.avatarUrl} alt="" className="h-full w-full object-cover" /> : <CatIcon slug={p.category} className="h-6 w-6" />}</span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2"><span className="truncate text-sm font-bold">{p.name}</span>{p.verified && <VerifiedBadge small />}</div>
         <div className="truncate text-xs text-muted">{p.title}</div>
@@ -114,13 +114,25 @@ export function ProviderDetail() {
   const { t, toast, toastErr, user } = useApp();
   const nav = useNavigate();
   const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [slot, setSlot] = useState(null);
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { api.get(`/providers/${id}`).then((r) => setData(r.data)).catch(toastErr); }, [id]); // eslint-disable-line
-  if (!data) return <Spinner />;
+  const loadProvider = () => {
+    setLoadError(false);
+    api.get(`/providers/${id}`)
+      .then((r) => setData(r.data))
+      .catch((error) => { setLoadError(true); toastErr(error); });
+  };
+  useEffect(() => { setData(null); loadProvider(); }, [id]); // eslint-disable-line
+  if (!data) return loadError ? (
+    <section role="alert" className="card mx-auto max-w-lg text-center">
+      <p className="text-sm text-muted">{t('providerLoadError')}</p>
+      <button className="btn-ghost mt-4" onClick={loadProvider}>{t('retry')}</button>
+    </section>
+  ) : <Spinner />;
   const { provider: p, freeSlots, reviews } = data;
   const byDate = freeSlots.reduce((m, s) => ((m[s.date] ||= []).push(s), m), {});
 
@@ -137,7 +149,7 @@ export function ProviderDetail() {
     <div>
       <div className="card">
         <div className="flex items-start gap-3">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/15 text-brand dark:text-violet-300"><CatIcon slug={p.category} className="h-7 w-7" /></span>
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand/15 text-brand dark:text-violet-300">{p.avatarUrl ? <img src={p.avatarUrl} alt="" className="h-full w-full object-cover" /> : <CatIcon slug={p.category} className="h-7 w-7" />}</span>
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2"><h1 className="text-lg font-extrabold">{p.name}</h1>{p.verified && <VerifiedBadge />}</div>
             <div className="text-sm text-muted">{p.title}</div>

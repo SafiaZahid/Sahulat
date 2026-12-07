@@ -1,12 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import {
-  ArrowRight, ShieldCheck, Sparkles, Users, Mic, HeartHandshake,
+  ArrowRight, ShieldCheck, Sparkles, Users, Mic, HeartHandshake, Star,
   Wrench, GraduationCap, Stethoscope, Zap, CheckCircle2
 } from 'lucide-react';
 import { Logo, ThemeLang } from '../components/Layouts';
 import { useApp } from '../context/AppContext';
+import api from '../api';
 
 const content = {
   en: {
@@ -53,10 +54,18 @@ const content = {
     peopleText: 'Connect families with elder support, healthcare access, affordable learning and local help.',
     voiceTag: 'Voice + AI assistance',
     voiceText: 'Speak or type in Urdu, English or Roman Urdu to get guided help with everyday bookings.',
-    feedback: 'Community feedback',
+    feedback: 'Customer feedback & provider ratings',
     honest: 'Trust grows through honest experiences.',
     feedbackText: 'Explore feedback shared after completed bookings.',
     readReviews: 'Read customer reviews',
+    customerReview: 'Customer review',
+    providerRating: 'Provider rating',
+    ratings: 'ratings',
+    reviewLoading: 'Loading community reviews…',
+    reviewUnavailable: 'Customer reviews are temporarily unavailable.',
+    reviewUnavailableHint: 'Please try again later.',
+    reviewEmpty: 'No customer reviews have been shared yet. Customers can review a provider after a completed booking.',
+    reviewFallback: 'A customer left a rating after a completed booking.',
     difference: 'A little help can make a big difference.',
     joinText: 'Join a simpler, more connected way to access everyday services and support.',
     create: 'Create your account',
@@ -116,10 +125,18 @@ const content = {
     peopleText: 'خاندانوں کو بزرگوں کی مدد، صحت کی سہولیات، سستی تعلیم اور مقامی مدد سے جوڑیں۔',
     voiceTag: 'آواز اور AI معاونت',
     voiceText: 'اردو، انگریزی یا رومن اردو میں بات کریں یا لکھیں اور بکنگ کے لیے رہنمائی حاصل کریں۔',
-    feedback: 'کمیونٹی کی آراء',
+    feedback: 'صارفین کی آراء اور فراہم کنندگان کی ریٹنگ',
     honest: 'اعتماد اچھے تجربات سے بڑھتا ہے۔',
     feedbackText: 'مکمل بکنگ کے بعد صارفین کی آراء دیکھیں۔',
     readReviews: 'صارفین کی آراء پڑھیں',
+    customerReview: 'صارف کا ریویو',
+    providerRating: 'فراہم کنندہ کی ریٹنگ',
+    ratings: 'ریٹنگز',
+    reviewLoading: 'کمیونٹی کے ریویوز لوڈ ہو رہے ہیں…',
+    reviewUnavailable: 'صارفین کے ریویوز عارضی طور پر دستیاب نہیں۔',
+    reviewUnavailableHint: 'براہ کرم کچھ دیر بعد دوبارہ کوشش کریں۔',
+    reviewEmpty: 'ابھی تک کوئی ریویو موجود نہیں۔ مکمل بکنگ کے بعد صارف فراہم کنندہ کو ریٹ کر سکتے ہیں۔',
+    reviewFallback: 'ایک صارف نے مکمل بکنگ کے بعد ریٹنگ دی۔',
     difference: 'تھوڑی سی مدد بڑا فرق پیدا کر سکتی ہے۔',
     joinText: 'روزمرہ کی خدمات اور مدد حاصل کرنے کا آسان اور مربوط طریقہ اپنائیں۔',
     create: 'اپنا اکاؤنٹ بنائیں',
@@ -142,6 +159,7 @@ const pillarIcons = [ShieldCheck, Sparkles, HeartHandshake, Mic];
 export function Landing() {
   const hero = useRef(null);
   const { user, lang } = useApp();
+  const [reviewState, setReviewState] = useState({ status: 'loading', reviews: [] });
   const t = content[lang] || content.en;
 
   const pillars = [
@@ -162,6 +180,14 @@ export function Landing() {
 
     }, hero);
     return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/reviews/public')
+      .then(({ data }) => { if (active) setReviewState({ status: 'ready', reviews: data.reviews || [] }); })
+      .catch(() => { if (active) setReviewState({ status: 'error', reviews: [] }); });
+    return () => { active = false; };
   }, []);
 
   return (
@@ -194,12 +220,12 @@ export function Landing() {
 
   {/* Left: Text */}
   <div className="hero-copy relative z-10">
-    <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight text-slate-900 md:text-6xl">
+    <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight text-ink md:text-6xl">
       {t.title}
       <span className="block text-brand">{t.trusted}</span>
     </h1>
 
-    <p className="mt-6 max-w-xl text-base leading-8 text-slate-700 md:text-lg">
+    <p className="mt-6 max-w-xl text-base leading-8 text-muted md:text-lg">
       {t.description}
     </p>
 
@@ -268,8 +294,8 @@ export function Landing() {
         </section>
 
         <section className="mx-auto max-w-7xl px-5 pb-14">
-          <div className="card flex flex-col items-start justify-between gap-5 border-brand/20 bg-gradient-to-r from-brand/10 via-card to-mint/10 md:flex-row md:items-center">
-            <div>
+          <div className="mb-6 flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+            <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[.2em] text-brand">{t.feedback}</p>
               <h2 className="mt-2 text-2xl font-extrabold">{t.honest}</h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{t.feedbackText}</p>
@@ -278,6 +304,31 @@ export function Landing() {
               {t.readReviews} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+          {reviewState.status === 'loading' ? <div className="card py-8 text-center text-sm text-muted">{t.reviewLoading}</div> :
+            reviewState.status === 'error' ? <div className="card py-8 text-center"><p className="font-semibold">{t.reviewUnavailable}</p><p className="mt-1 text-sm text-muted">{t.reviewUnavailableHint}</p></div> :
+              reviewState.reviews.length ? <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {reviewState.reviews.slice(0, 3).map((review) => {
+                  const providerRating = Number(review.providerRating || review.rating);
+                  return (
+                    <article key={review.id} className="card flex flex-col">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-brand">{t.customerReview}</span>
+                        <span className="flex items-center gap-1 text-amber-500" aria-label={`${review.rating} / 5`}>
+                          {Array.from({ length: 5 }, (_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < review.rating ? 'fill-current' : ''}`} />)}
+                        </span>
+                      </div>
+                      <p className="mt-4 flex-1 text-sm leading-6">{review.comment || t.reviewFallback}</p>
+                      <div className="mt-4 border-t border-line pt-3">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t.providerRating}</p>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <span className="truncate text-sm font-bold">{review.providerTitle || review.category}</span>
+                          <span className="shrink-0 text-xs font-semibold text-amber-500">★ {providerRating.toFixed(1)} <span className="text-muted">({review.providerRatingCount || 0} {t.ratings})</span></span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div> : <div className="card py-8 text-center text-sm text-muted">{t.reviewEmpty}</div>}
         </section>
 
         <section className="mx-5 mb-16 rounded-[2rem] bg-gradient-to-br from-brand to-violet-700 px-6 py-12 text-center text-white md:mx-auto md:max-w-7xl">

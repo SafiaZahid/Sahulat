@@ -11,6 +11,7 @@ const userSchema = new Schema(
     password: { type: String, required: true, select: false },
     role: { type: String, enum: ['customer', 'provider', 'admin'], default: 'customer' },
     phone: { type: String, trim: true },
+    avatarUrl: { type: String, trim: true },
     city: { type: String, default: 'Karachi', trim: true },
     area: { type: String, trim: true },
     walletBalance: { type: Number, default: 0, min: 0 },
@@ -107,12 +108,13 @@ bookingSchema.index({ providerUser: 1, createdAt: -1 });
 // statusHistory is append-only: snapshot on load, reject any save that alters earlier entries
 const snap = (h) => `${h.status}|${new Date(h.at).getTime()}|${h.by || ''}|${h.note || ''}`;
 bookingSchema.post('init', function () {
+  if (!Array.isArray(this.statusHistory)) this.statusHistory = [];
   this.$locals.hist = this.statusHistory.map(snap);
 });
 bookingSchema.pre('save', function (next) {
   if (this.isNew || !this.isModified('statusHistory')) return next();
   const prev = this.$locals.hist || [];
-  const cur = this.statusHistory.map(snap);
+  const cur = (this.statusHistory || []).map(snap);
   for (let i = 0; i < prev.length; i++) {
     if (cur[i] !== prev[i]) return next(new Error('statusHistory is append-only'));
   }
@@ -143,10 +145,46 @@ const transactionSchema = new Schema(
     amount: { type: Number, required: true, min: 0 },
     balanceAfter: Number,
     booking: { type: Schema.Types.ObjectId, ref: 'Booking' },
+    order: { type: Schema.Types.ObjectId, ref: 'Order' },
     description: String,
   },
   { timestamps: true }
 );
+
+/* ---------- Sahulat Bazar order ---------- */
+const orderItemSchema = new Schema(
+  {
+    productId: { type: String, required: true },
+    name: { type: String, required: true },
+    quantity: { type: Number, required: true, min: 1 },
+    unitPrice: { type: Number, required: true, min: 0 },
+    lineTotal: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+);
+
+const orderSchema = new Schema(
+  {
+    orderNo: { type: String, required: true, unique: true },
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    idempotencyKey: { type: String, required: true },
+    items: { type: [orderItemSchema], required: true },
+    total: { type: Number, required: true, min: 1 },
+    paymentMethod: { type: String, enum: ['cod', 'wallet'], required: true },
+    paymentStatus: { type: String, enum: ['unpaid', 'paid'], required: true },
+    status: { type: String, enum: ['placed', 'processing', 'completed', 'cancelled'], default: 'placed' },
+    delivery: {
+      name: { type: String, required: true, trim: true, maxlength: 80 },
+      phone: { type: String, required: true, trim: true, maxlength: 30 },
+      city: { type: String, required: true, trim: true, maxlength: 100 },
+      area: { type: String, required: true, trim: true, maxlength: 100 },
+      address: { type: String, required: true, trim: true, maxlength: 300 },
+      notes: { type: String, trim: true, maxlength: 500, default: '' },
+    },
+  },
+  { timestamps: true }
+);
+orderSchema.index({ user: 1, idempotencyKey: 1 }, { unique: true });
 
 const paymentSchema = new Schema(
   {
@@ -195,6 +233,7 @@ module.exports = {
   Booking: mongoose.model('Booking', bookingSchema),
   Notification: mongoose.model('Notification', notificationSchema),
   Transaction: mongoose.model('Transaction', transactionSchema),
+  Order: mongoose.model('Order', orderSchema),
   Payment: mongoose.model('Payment', paymentSchema),
   Review: mongoose.model('Review', reviewSchema),
   CommunityRequest: mongoose.model('CommunityRequest', communityRequestSchema),

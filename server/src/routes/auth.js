@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { User } = require('../models');
 const { protect } = require('../middleware/auth');
+const { upload, saveFiles } = require('../middleware/upload');
 const wrap = require('../utils/wrap');
 
 const sign = (u) => jwt.sign({ id: u._id, role: u.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -62,6 +63,20 @@ router.patch(
   protect,
   wrap(async (req, res) => {
     for (const k of ['name', 'phone', 'city', 'area']) if (isStr(req.body[k])) req.user[k] = req.body[k].trim();
+    await req.user.save();
+    res.json({ user: req.user });
+  })
+);
+
+router.post(
+  '/me/avatar',
+  protect,
+  upload.single('avatar'),
+  wrap(async (req, res) => {
+    if (!req.file) return res.status(400).json({ message: 'Choose a profile photo to upload' });
+    if (!req.file.mimetype.startsWith('image/')) return res.status(400).json({ message: 'Profile photos must be an image' });
+    const [photo] = await saveFiles([req.file]);
+    req.user.avatarUrl = photo.url;
     await req.user.save();
     res.json({ user: req.user });
   })

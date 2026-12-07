@@ -50,10 +50,28 @@ html[lang='ur'] body { font-family: 'Noto Naskh Arabic', 'Inter', system-ui, san
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@page { margin: 16mm; }
 @media print {
+  html, body { background: #fff !important; color: #111827 !important; }
   body * { visibility: hidden; }
   #receipt, #receipt * { visibility: visible; }
-  #receipt { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  #receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d1d5db !important;
+    border-radius: 0 !important;
+    padding: 24px !important;
+    background: #fff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  #receipt .receipt-field, #receipt .receipt-qr { border-color: #d1d5db !important; background: #fff !important; }
+  #receipt .receipt-mark { border: 1px solid #d1d5db; background: #fff !important; color: #111827 !important; }
+  #receipt .receipt-muted { color: #4b5563 !important; }
+  #receipt .pill { border: 1px solid #d1d5db !important; background: #fff !important; color: #111827 !important; }
 }
 
 html { scroll-behavior: smooth; }

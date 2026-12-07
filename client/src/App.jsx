@@ -1,19 +1,22 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useApp, homeFor } from './context/AppContext';
 import { AdminLayout, CustomerLayout, ProviderLayout } from './components/Layouts';
-import { Login, Register } from './pages/Auth';
-import { Home, MyBookings, ProviderDetail, Services } from './pages/customer';
-import BookingDetail from './pages/BookingDetail';
-import { Notifications, WalletPage } from './pages/Shared';
-import { Earnings, Jobs, ProviderProfile } from './pages/provider';
-import AdminDashboard from './pages/AdminDashboard';
-import { AdminBookings, AdminPayments, AdminProviders, AdminServices, AdminSettings, AdminUsers } from './pages/adminTables';
-import Track from './pages/Track';
-import { Landing, About } from './pages/Landing';
-import CommunityCare from './pages/CommunityCare';
-import AdminCommunity from './pages/AdminCommunity';
-import Reviews from './pages/Reviews';
+import { Login, Register } from './views/Auth';
+import { Home, MyBookings, ProviderDetail, Services } from './views/customer';
+import BookingDetail from './views/BookingDetail';
+import { Notifications, WalletPage } from './views/Shared';
+import { Earnings, Jobs, ProviderProfile } from './views/provider';
+import AdminDashboard from './views/AdminDashboard';
+import { AdminBookings, AdminPayments, AdminProviders, AdminServices, AdminSettings, AdminUsers } from './views/adminTables';
+import Track from './views/Track';
+import { Landing, About } from './views/Landing';
+import CommunityCare from './views/CommunityCare';
+import AdminCommunity from './views/AdminCommunity';
+import Reviews from './views/Reviews';
 import Saathi from './components/Saathi';
+import Bazar from './views/Bazar';
+import CustomerProfile from './views/Profile';
+import BazarCheckout from './views/BazarCheckout';
 
 function Guard({ role, children }) {
   const { user, ready } = useApp();
@@ -42,11 +45,14 @@ export default function App() {
       <Route path="/app" element={<Guard role="customer"><CustomerLayout /></Guard>}>
         <Route index element={<Home />} />
         <Route path="services" element={<Services />} />
+        <Route path="bazar" element={<Bazar />} />
+        <Route path="bazar/checkout" element={<BazarCheckout />} />
         <Route path="provider/:id" element={<ProviderDetail />} />
         <Route path="bookings" element={<MyBookings />} />
         <Route path="bookings/:id" element={<BookingDetail />} />
         <Route path="wallet" element={<WalletPage />} />
         <Route path="community" element={<CommunityCare />} />
+        <Route path="profile" element={<CustomerProfile />} />
         <Route path="notifications" element={<Notifications />} />
       </Route>
 

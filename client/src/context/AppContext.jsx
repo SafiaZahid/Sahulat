@@ -20,6 +20,7 @@ export function AppProvider({ children }) {
   const [ready, setReady] = useState(false);
   const [unread, setUnread] = useState(0);
   const [toasts, setToasts] = useState([]);
+  const [bazarCart, setBazarCart] = useState([]);
   const langRef = useRef(lang);
   langRef.current = lang;
 
@@ -55,7 +56,8 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (!user) return;
     refreshUnread();
-    const s = io(import.meta.env.VITE_SOCKET_URL || '/', { auth: { token: localStorage.getItem('sh_token') } });
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:5000' : '/');
+    const s = io(socketUrl, { auth: { token: localStorage.getItem('sh_token') } });
     s.on('notification', (n) => {
       setUnread((u) => u + 1);
       toast(langRef.current === 'ur' ? n.titleUr || n.title : n.title);
@@ -66,6 +68,7 @@ export function AppProvider({ children }) {
 
   const authenticate = (data) => {
     localStorage.setItem('sh_token', data.token);
+    setBazarCart([]);
     setUser(data.user);
     return data.user;
   };
@@ -76,13 +79,14 @@ export function AppProvider({ children }) {
     localStorage.removeItem('sh_token');
     setUser(null);
     setUnread(0);
+    setBazarCart([]);
   };
 
   const value = {
     theme, toggleTheme: () => setTheme((x) => (x === 'dark' ? 'light' : 'dark')),
     lang, toggleLang: () => setLang((x) => (x === 'en' ? 'ur' : 'en')), t,
     user, setUser, ready, login, register, demoLogin, logout,
-    unread, setUnread, refreshUnread, toast, toastErr,
+    unread, setUnread, refreshUnread, toast, toastErr, bazarCart, setBazarCart,
   };
 
   return (

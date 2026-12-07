@@ -12,7 +12,8 @@ async function freeSlots(provider) {
     scheduledDate: { $gte: today },
   }).select('scheduledDate slotStart');
   const taken = new Set(booked.map((b) => `${b.scheduledDate}|${b.slotStart}`));
-  return provider.availability
+  const availability = Array.isArray(provider.availability) ? provider.availability : [];
+  return availability
     .filter((s) => s.date >= today && !taken.has(`${s.date}|${s.start}`))
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 }

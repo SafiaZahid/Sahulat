@@ -5,7 +5,7 @@ let io = null;
 
 function init(server) {
   io = new Server(server, {
-    cors: { origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','), credentials: true },
+    cors: { origin: (process.env.CLIENT_URL || 'http://localhost:3000,http://localhost:5173').split(','), credentials: true },
   });
   // JWT-authenticated sockets; each joins its own user room and a role room
   io.use((socket, next) => {

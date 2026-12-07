@@ -1,6 +1,6 @@
 # Sahulat — Everyday help, with care
 
-A bilingual Pakistani everyday-services platform built with React, Vite, Tailwind CSS, Express and MongoDB.
+A bilingual Pakistani everyday-services platform Built with Next.js, React, Tailwind CSS, Express and MongoDB.
 
 ## Included
 - Premium responsive public landing page with Login at the top, About and Reviews pages
@@ -27,7 +27,7 @@ copy .env.example .env
 npm install
 npm run dev
 ```
-Fill in `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, and ImageKit values in `server/.env`.
+Fill in `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, and ImageKit values in `server/.env`.
 
 ### Frontend (second terminal)
 ```bash
@@ -36,7 +36,8 @@ copy .env.example .env
 npm install
 npm run dev
 ```
-Set `VITE_API_URL=http://localhost:5000` in `client/.env` if your API is running on port 5000.
+The Next.js development server uses port 3000. Set `NEXT_PUBLIC_API_URL=http://localhost:5000` in `client/.env` if you do not use the built-in API proxy.
+Local development connects Socket.IO directly to `http://localhost:5000`. In production, set `NEXT_PUBLIC_SOCKET_URL` to your persistent backend's origin; Socket.IO is not supported by serverless-only hosting.
 
 ## Demo data
 ```bash
