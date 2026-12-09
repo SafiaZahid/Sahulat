@@ -77,6 +77,18 @@ html[lang='ur'] body { font-family: 'Noto Naskh Arabic', 'Inter', system-ui, san
 html { scroll-behavior: smooth; }
 ::selection { background: rgba(124,77,255,.28); }
 
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body { max-width: 100%; overflow-x: hidden; }
+
+img,
+video,
+canvas,
+svg { max-width: 100%; }
+
 
 /* Sahulat premium public experience */
 .public-glow {
@@ -90,3 +102,32 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 24px 70px rgba(8,10,40,.12);
 }
 .dark .premium-card { box-shadow: 0 24px 70px rgba(0,0,0,.24); }
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  nav.fixed.inset-x-0.bottom-0 {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (max-width: 640px) {
+  body { min-width: 320px; }
+
+  .card { padding: 0.75rem; }
+  .input { font-size: 16px; }
+  .btn,
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger,
+  .btn-mint { min-height: 40px; }
+
+  .public-glow header > div,
+  .public-glow footer > div { padding-inline: 0.75rem; }
+
+  .public-glow section,
+  .public-glow main > section,
+  .public-glow footer { overflow-wrap: anywhere; }
+
+  nav.fixed.inset-x-0.bottom-0 {
+    min-height: calc(68px + env(safe-area-inset-bottom));
+  }
+}

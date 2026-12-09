@@ -8,7 +8,7 @@ export function Logo({ to }) {
   return (
     <Link to={to || '/'} className="flex items-center gap-2 font-extrabold">
       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-white shadow-lg shadow-brand/40"><Zap className="h-4 w-4" /></span>
-      <span className="text-lg">{t('appName')}</span>
+      <span className="hidden text-lg sm:inline">{t('appName')}</span>
     </Link>
   );
 }
@@ -32,7 +32,7 @@ function DemoSwitch() {
     try { const u = await demoLogin(r); setOpen(false); nav(homeFor(u.role)); } catch (e) { toastErr(e); }
   };
   return (
-    <div className="relative">
+    <div className="relative hidden sm:block">
       <button onClick={() => setOpen((o) => !o)} className="btn-ghost !px-2.5 !py-2 text-xs" title={t('demoSwitch')}><Layers className="h-4 w-4" /></button>
       {open && (
         <div className="absolute end-0 z-40 mt-2 w-48 rounded-xl border border-line bg-card p-2 shadow-xl">
@@ -52,7 +52,7 @@ export function TopBar({ bellTo }) {
   const profileTo = user.role === 'provider' ? '/provider/profile' : user.role === 'customer' ? '/app/profile' : null;
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-4 sm:py-2.5">
         <Logo to={homeFor(user.role)} />
         <div className="flex items-center gap-2">
           <ThemeLang />
@@ -80,7 +80,7 @@ function BottomNav({ items }) {
       dir={lang === 'ur' ? 'rtl' : 'ltr'}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 backdrop-blur-xl"
     >
-      <div className="mx-auto grid max-w-2xl items-end px-1 pb-2 pt-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      <div className="mx-auto grid w-full max-w-2xl items-end px-1 pb-2 pt-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => {
           const Icon = item.icon;
 
@@ -90,7 +90,7 @@ function BottomNav({ items }) {
                 key={item.to}
                 to={item.to}
                 aria-label={item.label}
-                className="relative -mt-7 flex min-w-0 flex-col items-center gap-1"
+                className="relative -mt-7 flex min-w-0 flex-col items-center gap-1 justify-self-center"
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/40 ring-4 ring-bg transition active:scale-95">
                   <Icon className="h-6 w-6" />
@@ -178,7 +178,7 @@ export function CustomerLayout() {
       <DashboardSidebar items={items} cartCount={cartCount} />
       <div className="min-w-0 flex-1 pb-24 md:pb-0">
         <TopBar bellTo="/app/notifications" />
-        <main className="mx-auto w-full max-w-6xl p-4 md:p-6"><Outlet /></main>
+        <main className="mx-auto w-full max-w-6xl p-3 sm:p-4 md:p-6"><Outlet /></main>
         <div className="md:hidden">
           <BottomNav items={[
             { to: '/app', end: true, icon: Home, label: t('nHome') },
@@ -186,8 +186,6 @@ export function CustomerLayout() {
             { to: '/app/services', icon: Plus, label: t('nBook'), center: true },
             { to: '/app/bazar', icon: ShoppingBasket, label: t('nBazar'), badge: cartCount },
             { to: '/app/wallet', icon: Wallet, label: t('nWallet') },
-            { to: '/app/community', icon: Users, label: t('nCommunity') },
-            { to: '/app/notifications', icon: Bell, label: t('nAlerts'), badge: unread },
           ]} />
         </div>
       </div>
@@ -212,7 +210,7 @@ export function ProviderLayout() {
       <DashboardSidebar items={items} />
       <div className="min-w-0 flex-1 pb-24 md:pb-0">
         <TopBar bellTo="/provider/notifications" />
-        <main className="mx-auto w-full max-w-6xl p-4 md:p-6"><Outlet /></main>
+        <main className="mx-auto w-full max-w-6xl p-3 sm:p-4 md:p-6"><Outlet /></main>
         <div className="md:hidden">
           <BottomNav items={[
             { to: '/provider', end: true, icon: Zap, label: t('nJobAlerts') },
@@ -257,7 +255,7 @@ export function AdminLayout() {
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${isActive ? 'bg-brand text-white' : 'bg-card2 text-muted'}`}><Icon className="h-3.5 w-3.5" />{t(k)}</NavLink>
           ))}
         </div>
-        <main className="mx-auto max-w-6xl p-4 md:p-6"><Outlet /></main>
+        <main className="mx-auto max-w-6xl p-3 sm:p-4 md:p-6"><Outlet /></main>
       </div>
     </div>
   );

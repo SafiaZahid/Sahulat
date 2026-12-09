@@ -94,7 +94,7 @@ export default function Saathi() {
   };
 
   return (
-    <div className="fixed bottom-24 end-4 z-40">
+    <div className="fixed bottom-24 right-4 end-auto z-40 md:bottom-6 md:right-6">
       {open && (
         <div className="mb-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-4 shadow-2xl">
           <div className="flex items-center justify-between">

@@ -5,6 +5,12 @@ export const metadata = {
   description: 'Find trusted everyday services, guided bookings and community support with Sahulat.',
 };
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" dir="ltr" className="dark">
